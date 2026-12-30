@@ -41,7 +41,20 @@ header input{background:#fff;color:#241a14;border-color:#fff}
 <p class="hint">錄音會傳給 Google 的 Gemini 轉成文字。免費方案的內容可能被 Google 用來改善產品，敏感會議請先確認單位允許。設定後，「彙整」也會改由 Gemini 整理。</p>
 <div class="f"><label for="gkey">Gemini 金鑰</label><input id="gkey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"><p class="hint">到 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> 免費申請。金鑰只存在這支手機，不會放進備份檔。</p></div>
 <div class="f"><label for="gwords">常用地名與人名（可不填）</label><textarea id="gwords" rows="3" placeholder="用頓號或換行分開"></textarea><p class="hint">幫助 Gemini 聽對專有名詞。</p></div>
-<div class="row"><button id="ksave" type="button" class="go">儲存並測試</button><button id="kchk" type="button">檢查連線</button><button id="kdel" type="button" hidden>移除金鑰</button></div><p class="hint" id="kmsg" role="status"></p><pre id="kout" role="status" hidden></pre></details></div></div>
+<div class="row"><button id="ksave" type="button" class="go">儲存並測試</button><button id="kchk" type="button">檢查連線</button><button id="kdel" type="button" hidden>移除金鑰</button></div><p class="hint" id="kmsg" role="status"></p><pre id="kout" role="status" hidden></pre></details></div>
+<style>
+#help{padding-bottom:40px}#help h2{font-size:22px;margin:32px 0 12px}#help h3{font-size:17px;margin:14px 0 4px}
+#help ol,#help ul{margin:6px 0;padding-inline-start:1.5em}#help li{margin-block:5px}#help p{margin:8px 0}#help dt{font-weight:700;margin-top:10px}#help dd{margin:0}#help a{color:inherit;overflow-wrap:anywhere}
+</style>
+<div class="in" id="help"><h2>使用說明</h2>
+<details class="app" hidden><summary>把 App 放到手機桌面</summary><h3>iPhone</h3><ol><li>用 Safari 開啟這個網址。</li><li>按「分享」鈕（方框加向上箭頭）。</li><li>往下滑，選「加入主畫面」，再按「加入」。</li></ol><h3>Android</h3><ol><li>用 Chrome 開啟這個網址。</li><li>按右上角「⋮」。</li><li>選「安裝應用程式」或「加到主畫面」。</li></ol><p>從 LINE 點開時，要先選「用 Safari 開啟」或「用 Chrome 開啟」，在 LINE 裡面不能安裝。</p><p>安裝後，先在有網路的地方從桌面圖示打開一次，之後沒有網路也能用。</p></details>
+<details class="app" hidden><summary>設定錄音轉文字（取得 Gemini 金鑰）</summary><ol><li>開啟 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>，登入 Google 帳號並同意服務條款。</li><li>使用已經建立好的金鑰，或按「Create API key」建立一組。</li><li>複製整串金鑰。</li><li>回到這裡，打開上面的「語音轉文字設定」，貼上金鑰。</li><li>填入常用的地名和人名，按「儲存並測試」。看到「金鑰可以使用」就完成了。</li></ol><p>每支手機設定一次就好。不設定也可以錄音、填表和匯出 Word。</p><p>金鑰和密碼一樣重要，請每個人用自己的，不要傳到 LINE 群組或拍進截圖。把手機交給別人前，請按「移除金鑰」。</p></details>
+<details><summary>填寫表格</summary><ol><li>選擇表格。日期和時間會自動帶入，可以自己改。</li><li>填寫地點和人員。</li><li>在「現場記錄」或「會議過程記錄」說話或打字，這一欄不會印在 Word 裡。</li><li>按「彙整」產生勘查原因或會議結論的草稿，再逐句核對、修改。</li><li>拍照或選照片。訪視紀錄的照片可以輸入說明文字。</li><li>還有其他地點或訪視時，按「新增下一筆」。</li><li>全部填完後，按「匯出 Word」。</li></ol></details>
+<details class="app" hidden><summary>錄音</summary><ul><li>按「開始錄音」說話，再按「停止錄音」。有網路時會自動轉成文字。</li><li>沒有網路也能錄，錄音會先存在手機，有網路時再轉。</li><li>錄音時不要關閉螢幕或切換到其他 App，手機可能會中斷錄音。</li><li>會議較長時，用手機內建的錄音機錄，再按「選手機裡的音檔」，單一檔案上限 14 MB。</li><li>已經有逐字稿時，按「貼上逐字稿」。</li></ul><h3>錄得更清楚</h3><ul><li>手機靠近說話的人，避開風口、車聲和水聲。</li><li>一次一個人說話。</li><li>地名、數字、姓名慢慢說兩次，轉完要核對。</li></ul><p>錄音前，請先徵得在場的人同意。</p></details>
+<details><summary>清空與備份</summary><ul><li>匯出 Word 後，表格會清空。請先打開 Word 檔確認，檔案沒存到時可以按「復原剛匯出的內容」。</li><li>按「返回選擇表格並清空」會直接清空，10 秒內可以復原，之後救不回來。</li><li>沒按返回，直接關閉 App，資料會保留。</li><li>清空會包含這種表格的每一筆資料、照片和錄音。</li><li>之後還要修改的資料，請到表格最下方的「備份與還原」下載備份檔。備份檔不含錄音。</li></ul></details>
+<details class="app" hidden><summary>常見問題</summary><dl><dt>錄音不能轉成文字</dt><dd>到「語音轉文字設定」按「檢查連線」。N1 是手機沒有網路；N2 是網路擋住 Google AI，請改用行動網路，或關閉廣告阻擋、VPN；N3 或 T1 請再試一次。</dd><dt>金鑰無效</dt><dd>重新複製金鑰，再按「儲存並測試」。</dd><dt>免費額度暫時用完</dt><dd>錄音已保留，晚點再試。</dd><dt>不能錄音或定位</dt><dd>到手機設定，允許瀏覽器或這個 App 使用麥克風和定位。定位請到空曠的地方再試。</dd><dt>App 還是舊版</dt><dd>在有網路時打開 App，完全關掉後再開一次。</dd><dt>換手機</dt><dd>先在舊手機下載備份檔，再到新手機還原。金鑰要重新設定。</dd><dt>多人一起填同一份</dt><dd>目前不行，每支手機的資料各自獨立。</dd></dl></details>
+<details><summary>資料與隱私</summary><ul><li>表格、照片和錄音存在這支手機的瀏覽器裡。</li><li><span class="app" hidden>轉文字或用 Gemini 彙整時，錄音、記錄文字，以及地點、人員和常用詞會傳給 Google。</span><span>敏感內容請先確認單位允許使用 AI 處理。</span></li><li>清除瀏覽器資料或刪除 App，可能會刪掉還沒匯出的資料。</li><li>轉出的文字和彙整結果是草稿，正式使用前請由承辦人員核對。</li></ul></details>
+</div></div>
 <div id="form" hidden>
 <header><div class="in"><button id="back" type="button">返回選擇表格並清空</button><h1 id="ftitle"></h1>
 <label for="village" id="lvillage"></label><input id="village" autocomplete="off">
@@ -545,7 +558,7 @@ const startTape = async b => {
   awake(true); recUi(b, 0); clips(); status(); save(); say('錄音中，請不要關閉螢幕或切換 App');
 };
 if (!window.claude) {
-  $('stt').hidden = false; $('mhint').textContent = REC ? '按「開始錄音」說話，停止後會自動轉成文字填進來。沒有網路時會先存錄音。這一欄不會印在 Word 裡。' : '可以用手機鍵盤上的麥克風鍵說話輸入。這一欄不會印在 Word 裡。';
+  $('stt').hidden = false; document.querySelectorAll('#help .app').forEach(e => { e.hidden = false; }); $('mhint').textContent = REC ? '按「開始錄音」說話，停止後會自動轉成文字填進來。沒有網路時會先存錄音。這一欄不會印在 Word 裡。' : '可以用手機鍵盤上的麥克風鍵說話輸入。這一欄不會印在 Word 裡。';
   if (REC) mics.forEach(b => { b.hidden = false; b.textContent = '開始錄音'; b.ariaPressed = 'false'; b.onclick = () => tape ? tape.stop() : startTape(b); });
   $('extra').hidden = false;
   $('paste').onclick = async () => { let t = ''; try { t = (await navigator.clipboard.readText()).trim(); } catch { return say('請長按欄位，選「貼上」'); } if (!t) return say('剪貼簿裡沒有文字'); const s = site(); s.notes = (s.notes.trimEnd() ? s.notes.trimEnd() + '\n' : '') + t; stamp(s); $('notes').value = s.notes; status(); save(); say('已貼上，請核對內容'); };
@@ -565,7 +578,7 @@ if (!window.claude) {
   };
   $('kchk').onclick = async () => {
     const o = $('kout'), put = t => { o.textContent += t + '\n'; }; o.hidden = false; o.textContent = ''; $('kchk').disabled = true;
-    put(`版本 9　${navigator.onLine ? '手機顯示有網路' : '手機顯示沒有網路'}`); put(navigator.userAgent.replace(/^Mozilla\/5\.0 /, ''));
+    put(`版本 10　${navigator.onLine ? '手機顯示有網路' : '手機顯示沒有網路'}`); put(navigator.userAgent.replace(/^Mozilla\/5\.0 /, ''));
     const n = await reach(); put(n === 'N3' ? '1. 連到 Google AI：可以' : `1. 連到 Google AI：不行（${n}）${WHY[n]}`);
     if (!cfg.key) put('2. 金鑰：尚未設定');
     else if (n === 'N3') try {
