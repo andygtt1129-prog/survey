@@ -1,0 +1,1 @@
+{"name": "現場記錄表格", "short_name": "現場記錄", "lang": "zh-Hant", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#3b2618", "theme_color": "#3b2618", "icons": [{"src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}, {"src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]}
