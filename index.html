@@ -27,7 +27,8 @@ h1{font-size:28px;line-height:1.2;margin:0 0 14px}
 #forms{display:grid;gap:12px;padding-block:20px}
 #forms button{display:block;width:100%;text-align:start;padding:18px 20px;background:var(--soft)}
 #forms b{display:block;font-size:20px;line-height:1.4}#forms span{color:var(--mute);font-size:15px}
-#forms .again{background:none;padding:10px 20px}main>.again{width:100%;margin-bottom:20px}
+#gone{padding-top:20px;display:flex;gap:12px;align-items:center;justify-content:space-between}#gone p{margin:0}
+main>.again{width:100%;margin-bottom:20px}
 #back{background:none;border-color:#a58c7a;color:#fff;margin-bottom:14px}
 header label{color:#eadccf;font-size:15px}
 header input{background:#fff;color:#241a14;border-color:#fff}
@@ -35,7 +36,7 @@ header input{background:#fff;color:#241a14;border-color:#fff}
 #tabs button{flex:none;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:0;border-radius:8px 8px 0 0;background:#5b402e;color:#fff}
 #tabs button[aria-selected=true]{background:var(--bg);color:var(--ink);font-weight:700}
 </style>
-<div id="home"><div class="top"><div class="in"><h1>選擇表格</h1></div></div><div class="in" id="forms"></div>
+<div id="home"><div class="top"><div class="in"><h1>選擇表格</h1></div></div><div class="in" id="gone" role="status" hidden><p>表格已清空。</p><button id="gback" type="button"></button></div><div class="in" id="forms"></div>
 <div class="in" id="stt" hidden><details><summary>語音轉文字設定（<span id="kstate">尚未設定</span>）</summary>
 <p class="hint">錄音會傳給 Google 的 Gemini 轉成文字。免費方案的內容可能被 Google 用來改善產品，敏感會議請先確認單位允許。設定後，「彙整」也會改由 Gemini 整理。</p>
 <div class="f"><label for="gkey">Gemini 金鑰</label><input id="gkey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"><p class="hint">到 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> 免費申請。金鑰只存在這支手機，不會放進備份檔。</p></div>
@@ -91,7 +92,7 @@ details{border-top:1px solid var(--line);padding-block:14px}summary{cursor:point
 <p class="hint" id="phint"></p></div>
 <p id="miss" aria-live="polite"></p>
 <div class="row f"><button id="add" type="button"></button><button id="del" type="button"></button><button id="undel" type="button" hidden>復原刪除</button></div>
-<details><summary>備份與還原</summary><p class="hint">資料只存在這支手機的瀏覽器裡。匯出 Word 或返回選擇表格後會清空，只保留最近一次的內容可以復原。需要長期保存或之後再修改，請先下載備份檔。備份檔不含錄音，要留的錄音請按「存成音檔」。</p>
+<details><summary>備份與還原</summary><p class="hint">資料只存在這支手機的瀏覽器裡。匯出 Word 或返回選擇表格後會清空。返回後 10 秒內可以復原，之後照片和錄音也會一起刪除，救不回來。需要長期保存或之後再修改，請先下載備份檔。備份檔不含錄音，要留的錄音請按「存成音檔」。</p>
 <div class="row"><button id="bak" type="button">下載備份檔</button><span class="pick">還原備份檔<input id="res" type="file" accept=".json,application/json" aria-label="還原備份檔"></span></div></details>
 </main>
 <footer><div class="in"><span id="msg" role="status">資料會自動儲存</span><button id="word" class="go" type="button">匯出 Word</button></div></footer>
@@ -121,7 +122,7 @@ const FORMS = {
     name: '地點（可不填，空白就不印這一列）', nameHint: '例如：區公所', date: '日期', people: '參與人員（一人或一單位一行）', notes: '會議過程記錄', notesHint: '討論了什麼、誰提出什麼意見', reason: '會議結論', photo: 'Word 每列放兩張，每張固定高 6 公分、寬 8 公分，下方印說明文字。比例不同的照片會裁掉邊緣，畫面上看到的範圍就是印出來的範圍。' } };
 const fresh = f => ({ village: FORMS[f].def, cur: 0, sites: [blank()] });
 const ALL = { debris: fresh('debris'), visit: fresh('visit') };
-const LAST = { debris: null, visit: null }; // 最近一次清空的內容，每種表格留一份
+const LAST = { debris: null, visit: null }; // 剛匯出後清空的內容，只留到返回選擇表格為止
 let F = 'debris', ready = false, working = 0;
 let S = ALL.debris, P = {}, removed = null, before = null, db = null, downloads = null, sample = null, dirty = false, busy = false;
 const site = () => S.sites[S.cur];
@@ -210,21 +211,37 @@ const wipe = async exported => {
     if (old && old !== LAST[f]) { const files = y => [...y.photos, ...(y.clips || []).map(c => c.id)], keep = new Set([...Object.values(ALL), ...Object.values(LAST)].flatMap(x => x ? x.sites.flatMap(files) : [])); const gone = old.sites.flatMap(files).filter(i => !keep.has(i)); if (gone.length) await tx('photos', 'readwrite', t => { gone.forEach(i => { t.delete(i); delete P[i]; }); }); }
   } catch { say('手機儲存空間有問題，請先下載備份檔'); }
 };
+/* 返回選擇表格：直接清空，10 秒內可復原，之後連照片、錄音一起從手機刪除 */
+let gone = null;
+const sweep = async () => {
+  const keep = new Set([...Object.values(ALL), ...Object.values(LAST)].flatMap(x => x ? x.sites.flatMap(y => [...y.photos, ...(y.clips || []).map(c => c.id)]) : []));
+  const all = await tx('photos', 'readonly', t => t.getAllKeys()), old = all.filter(i => !keep.has(i));
+  if (old.length) await tx('photos', 'readwrite', t => { old.forEach(i => { t.delete(i); delete P[i]; }); });
+};
+const purge = async f => {
+  if (gone?.f === f) { clearInterval(gone.t); gone = null; $('gone').hidden = true; }
+  LAST[f] = null;
+  try { await tx('state', 'readwrite', t => t.delete(`${FORMS[f].key}-last`)); await sweep(); } catch { }
+};
+const showGone = f => {
+  let n = 10; const b = $('gback'), tick = () => { b.textContent = `按錯了，復原（${n}）`; if (n-- <= 0) purge(f); };
+  gone = { f, t: setInterval(tick, 1000) }; b.onclick = () => { clearInterval(gone.t); gone = null; $('gone').hidden = true; revive(f); scrollTo(0, 0); };
+  $('gone').hidden = false; tick();
+};
 const revive = async f => {
   const now = ALL[f], l = LAST[f]; if (!l) return;
   const { exported, ...x } = l; ALL[f] = x; LAST[f] = now.sites.some(used) ? { ...now, exported: false } : null; x.cur = Math.min(x.cur || 0, x.sites.length - 1);
   go(f); dirty = false; clearTimeout(timer);
   try { await tx('state', 'readwrite', t => { t.put(JSON.stringify(LAST[f]), `${FORMS[f].key}-last`); return t.put(JSON.stringify(x), FORMS[f].key); }); say('已復原上次的內容'); } catch { say('已復原，但無法儲存，請先匯出'); }
 };
-const lastText = f => `復原上次清空的 ${LAST[f].sites.filter(used).length} 筆${FORMS[f].unit}（${LAST[f].exported ? '已匯出過' : '還沒匯出'}）`;
+const lastText = f => `檔案沒存到？復原剛匯出的 ${LAST[f].sites.filter(used).length} 筆${FORMS[f].unit}`;
 const used = s => KEYS.some(k => s[k] && !(s.auto && (k === 'date' || k === 'time'))) || s.photos.length || s.clips?.length;
 const home = () => {
   $('forms').textContent = '';
   for (const [f, o] of Object.entries(FORMS)) {
     const b = document.createElement('button'), t = document.createElement('b'), a = document.createElement('span'), n = ALL[f].sites.filter(used).length;
     b.type = 'button'; b.id = `open-${f}`; b.disabled = !ready; t.textContent = o.title; a.textContent = o.about + (n ? `　已有 ${n} 筆` : ''); b.append(t, a);
-    b.onclick = () => { go(f); scrollTo(0, 0); }; $('forms').append(b);
-    if (ready && LAST[f]) { const r = document.createElement('button'); r.type = 'button'; r.id = `last-${f}`; r.className = 'again'; r.textContent = lastText(f); r.onclick = () => { revive(f); scrollTo(0, 0); }; $('forms').append(r); }
+    b.onclick = async () => { if (gone) await purge(gone.f); go(f); scrollTo(0, 0); }; $('forms').append(b);
   }
 };
 const go = f => {
@@ -235,7 +252,7 @@ const go = f => {
   $('fcoord').hidden = f !== 'debris'; $('draft').textContent = `彙整到${o.reason}`; $('add').textContent = `新增下一筆${o.unit}`; $('del').textContent = `刪除這筆${o.unit}`;
   draw(); say('資料會自動儲存'); typeAll();
 };
-$('back').onclick = async () => { if (tape) return say('請先停止錄音'); if (working || busy) return say('還在處理，請稍候再返回'); if (untyped('返回')) return; await wipe(false); $('form').hidden = true; $('home').hidden = false; home(); scrollTo(0, 0); };
+$('back').onclick = async () => { if (tape) return say('請先停止錄音'); if (working || busy) return say('還在處理，請稍候再返回'); const f = F, had = S.sites.some(used); await wipe(false); $('form').hidden = true; $('home').hidden = false; home(); scrollTo(0, 0); if (had) showGone(f); else await purge(f); };
 $('again').onclick = () => revive(F);
 const other = () => { const f = F === 'debris' ? 'visit' : 'debris'; for (const [k, d] of [[f, ALL[f]], [F, LAST[F]], [f, LAST[f]]]) { const s = d?.sites.findLast(x => x.people.trim()); if (s) return [k, s.people]; } };
 $('pull').onclick = () => { site().people = other()[1]; stamp(site()); draw(); save(); };
@@ -548,7 +565,7 @@ if (!window.claude) {
   };
   $('kchk').onclick = async () => {
     const o = $('kout'), put = t => { o.textContent += t + '\n'; }; o.hidden = false; o.textContent = ''; $('kchk').disabled = true;
-    put(`版本 8　${navigator.onLine ? '手機顯示有網路' : '手機顯示沒有網路'}`); put(navigator.userAgent.replace(/^Mozilla\/5\.0 /, ''));
+    put(`版本 9　${navigator.onLine ? '手機顯示有網路' : '手機顯示沒有網路'}`); put(navigator.userAgent.replace(/^Mozilla\/5\.0 /, ''));
     const n = await reach(); put(n === 'N3' ? '1. 連到 Google AI：可以' : `1. 連到 Google AI：不行（${n}）${WHY[n]}`);
     if (!cfg.key) put('2. 金鑰：尚未設定');
     else if (n === 'N3') try {
@@ -645,12 +662,13 @@ $('res').onchange = async e => {
   try {
     db = await open();
     for (const f of Object.keys(FORMS)) {
-      const l = await tx('state', 'readonly', s => s.get(`${FORMS[f].key}-last`)); LAST[f] = l ? JSON.parse(l) : null;
+      const l = await tx('state', 'readonly', s => s.get(`${FORMS[f].key}-last`)); LAST[f] = l ? JSON.parse(l) : null; if (LAST[f] && !LAST[f].exported) { LAST[f] = null; await tx('state', 'readwrite', t => t.delete(`${FORMS[f].key}-last`)); }
       for (const id of LAST[f]?.sites.flatMap(s => s.photos) || []) P[id] = await tx('photos', 'readonly', s => s.get(id));
       const t = await tx('state', 'readonly', s => s.get(FORMS[f].key)); if (!t) continue;
       const v = JSON.parse(t); v.cur = Math.min(v.cur || 0, v.sites.length - 1); ALL[f] = v;
       for (const id of v.sites.flatMap(s => s.photos)) P[id] = await tx('photos', 'readonly', s => s.get(id));
     }
+    await sweep();
   } catch { $('forms').before('這個瀏覽器不能自動儲存，離開前請匯出。'); }
   try { const c = await tx('state', 'readonly', t => t.get('cfg')); if (c) cfg = { ...cfg, ...JSON.parse(c) }; } catch { }
   for (const a of [...Object.values(ALL), ...Object.values(LAST)]) for (const y of a?.sites || []) for (const c of y.clips || []) { c.live = c.busy = false; }
